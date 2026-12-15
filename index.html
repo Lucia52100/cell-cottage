@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="color-scheme" content="light">
+<meta name="description" content="细胞小屋 · 细胞培养手账：记录你做过什么，按你的节奏提醒，每天自动生成一句总结。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="细胞小屋">
+<title>细胞小屋 · 手账</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f8f83'/%3E%3Cpath d='M25 14h14M27 14v12L18 44a6 6 0 0 0 5 9h18a6 6 0 0 0 5-9L37 26V14' fill='none' stroke='%23f6f1e7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22 40h20' stroke='%23f6f1e7' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/notebook.css">
+<link rel="stylesheet" href="css/room.css">
+</head>
+<body>
+<div id="app" class="app"><div class="page"><p class="eyebrow">细胞小屋</p><h1 class="display">正在打开手账…</h1></div></div>
+<div id="sheet-root"></div>
+<div id="toast-host"></div>
+
+<!-- 复用旧版的数据与美术资产（无构建、无依赖） -->
+<script src="js/core/util.js"></script>
+<script src="js/data/media.js"></script>
+<script src="js/data/vessels.js"></script>
+<script src="js/data/celllines.js"></script>
+<script src="js/data/celllines-npc.js"></script>
+<script src="js/data/reagents.js"></script>
+<script src="js/art/ui.js"></script>
+<script src="js/art/cells.js"></script>
+
+<!-- 手账版 -->
+<script src="js/nb/util.js"></script>
+<script src="js/nb/store.js"></script>
+<script src="js/nb/data.js"></script>
+<script src="js/nb/demo.js"></script>
+<script src="js/nb/room.js"></script>
+<script src="js/nb/viz.js"></script>
+<script src="js/nb/ui.js"></script>
+<script src="js/nb/forms.js"></script>
+<script src="js/nb/views-today.js"></script>
+<script src="js/nb/views-room.js"></script>
+<script src="js/nb/views-cultures.js"></script>
+<script src="js/nb/views-culture.js"></script>
+<script src="js/nb/views-journal.js"></script>
+<script src="js/nb/views-stats.js"></script>
+<script src="js/nb/views-me.js"></script>
+<script src="js/nb/views-library.js"></script>
+<script src="js/nb/app.js"></script>
+<script>
+  (function () {
+    function boot() {
+      try { NB.App.init(); }
+      catch (err) {
+        console.error(err);
+        document.getElementById('app').innerHTML =
+          '<div class="page"><div class="empty empty--tall"><h3>没能打开手账</h3><p>' +
+          String(err && err.message || err).replace(/</g, '&lt;') +
+          '</p><button class="btn btn--primary" onclick="location.reload()">重试</button></div></div>';
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  })();
+</script>
+</body>
+</html>

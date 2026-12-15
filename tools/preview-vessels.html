@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>器皿美术预览 · 细胞小屋 Cell Cottage</title>
+<style>
+  :root{
+    --bg:#f8f8f0; --card:rgb(247,243,223); --ink:#794f27; --ink2:#725d42;
+    --mint:#19c8b9; --ok:#6fba2c; --warn:#f5c31c; --danger:#e05a5a;
+    --line:#e4ddc9; --shadow:rgba(61,52,40,.1);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 0 80px; background:var(--bg); color:var(--ink);
+    font-family:Nunito,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-weight:500;
+  }
+  .errbar{
+    display:none; position:sticky; top:0; z-index:99; padding:10px 16px;
+    background:var(--danger); color:#fff; font-weight:700; font-size:14px;
+    box-shadow:0 3px 0 rgba(61,52,40,.25); white-space:pre-wrap;
+  }
+  .errbar.on{display:block}
+  header{padding:26px 28px 10px}
+  h1{margin:0 0 4px; font-size:26px; font-weight:900; letter-spacing:.5px}
+  h1 small{font-weight:600; font-size:14px; color:var(--ink2); margin-left:8px}
+  h2{margin:34px 28px 10px; font-size:18px; font-weight:800; display:flex; align-items:center; gap:10px}
+  h2 .num{
+    display:inline-flex; width:26px; height:26px; border-radius:9px; background:var(--mint);
+    color:#fff; font-size:14px; align-items:center; justify-content:center; box-shadow:0 3px 0 #12a99c;
+  }
+  h2 .hint{font-size:12.5px; font-weight:600; color:var(--ink2)}
+  .bar{margin:0 28px 8px; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    background:var(--card); border:2px solid var(--line); border-radius:999px;
+    padding:5px 12px; font-size:12.5px; font-weight:700; color:var(--ink2);
+    box-shadow:0 3px 0 var(--shadow);
+  }
+  .chip b{color:var(--ink)}
+  .chip.bad{background:#fdeceb; border-color:#f2c3c0; color:#a83b3b}
+  .chip.good{background:#eef7e4; border-color:#cfe4b8; color:#4c7a1f}
+  .grid{display:flex; flex-wrap:wrap; gap:16px; margin:0 28px}
+  .row{display:flex; flex-wrap:wrap; gap:16px; margin:0 28px; align-items:flex-start}
+  .card{
+    background:var(--card); border:2px solid var(--line); border-radius:18px;
+    padding:12px 12px 10px; box-shadow:0 5px 0 var(--shadow); width:max-content;
+  }
+  .card .art{display:flex; align-items:center; justify-content:center; min-height:40px}
+  .card .art svg{display:block}
+  .card .cap{margin-top:8px; font-size:12.5px; line-height:1.35; color:var(--ink2); max-width:220px}
+  .card .tid{
+    display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; font-weight:700;
+    background:#fff8e6; border:1.5px solid #ecdcb4; border-radius:6px; padding:1px 5px; color:#8a6a2a;
+  }
+  .card .nm{font-weight:800; color:var(--ink); font-size:13px; margin-top:4px}
+  .card .meta{font-size:12px; color:var(--ink2); margin-top:2px}
+  .card .badge{
+    display:inline-block; margin-top:6px; font-size:11.5px; font-weight:800; padding:2px 8px;
+    border-radius:999px; background:#eef7e4; color:#4c7a1f; border:1.5px solid #cfe4b8;
+  }
+  .card .badge.sick{background:#fdeceb; color:#a83b3b; border-color:#f2c3c0}
+  .strip{
+    margin:0 28px 10px; border-radius:18px; border:2px solid var(--line); padding:12px 14px;
+    display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; box-shadow:0 5px 0 var(--shadow);
+  }
+  .strip.dark{background:#4a4034; color:#f6f1e2; border-color:#3a3229}
+  .strip.light{background:#fffdf6; color:#794f27}
+  .strip .cell{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 8px; border-radius:12px; background:rgba(255,255,255,.06);
+  }
+  .strip.light .cell{background:rgba(121,79,39,.05)}
+  .strip .cell svg{display:block}
+  .strip .lbl{font-size:10.5px; font-weight:700; opacity:.85}
+  .strip .pairs{display:flex; align-items:flex-end; gap:6px}
+  .legend{margin:6px 28px 0; font-size:12.5px; color:var(--ink2); line-height:1.7}
+  .legend b{color:var(--ink)}
+  .swatch{display:inline-block; width:11px; height:11px; border-radius:50%; vertical-align:-1px; margin-right:4px; border:1.5px solid #d5cbb2}
+  footer{margin:40px 28px 0; font-size:12px; color:var(--ink2)}
+  code{font-family:ui-monospace,Consolas,monospace; background:#fff8e6; border-radius:5px; padding:0 4px}
+  nav{margin:12px 28px 0; display:flex; flex-wrap:wrap; gap:8px}
+  nav a{
+    text-decoration:none; color:var(--ink); background:#fffdf6; border:2px solid var(--line);
+    border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:700; box-shadow:0 3px 0 var(--shadow);
+  }
+  nav a:hover{background:#fff8e6}
+  body.iso .sec{display:none}
+  body.iso .sec.on{display:block}
+</style>
+<script>
+  /* 顶部红色错误横幅：任何 JS 报错都在页面最上方显形。
+     资源加载失败（<script src> 404，无 message）不算 JS 错误，忽略。 */
+  window.__ccErrs = [];
+  window.__ccFlush = function () {
+    var bar = document.getElementById('errbar');
+    if (!bar || !window.__ccErrs.length) return;
+    bar.classList.add('on');
+    bar.textContent = '⚠ ' + window.__ccErrs.length + ' 个 JS 错误\n' + window.__ccErrs.join('\n');
+  };
+  window.onerror = function (msg, src, line, col, err) {
+    if (!msg && !err) return false;
+    window.__ccErrs.push(String(msg) + '  @ ' + (src || '?') + ':' + line + ':' + col);
+    window.__ccFlush();
+    return false;
+  };
+</script>
+</head>
+<body>
+<div class="errbar" id="errbar"></div>
+
+<header>
+  <h1>器皿美术预览 <small>细胞小屋 · Cell Cottage — js/art/vessels.js</small></h1>
+  <div class="bar" id="status"></div>
+  <nav>
+    <a href="#sec1">1 全部器皿</a>
+    <a href="#sec2">2 汇合度</a>
+    <a href="#sec3">3 重点器皿</a>
+    <a href="#sec4">4 孔板地图</a>
+    <a href="#sec5">5 图标</a>
+    <a href="#sec6">6 轮廓</a>
+    <a href="#sec1" data-iso="1">只看 1</a>
+    <a href="#sec4" data-iso="4">只看 4</a>
+  </nav>
+</header>
+
+<section class="sec on" id="sec1">
+<h2><span class="num">1</span>全部 21 种器皿 <span class="hint">render() · width 200 · confluence 0.75</span></h2>
+<div class="bar" id="count1"></div>
+<div class="grid" id="all"></div>
+</section>
+
+<section class="sec on" id="sec2">
+<h2><span class="num">2</span>汇合度梯度 <span class="hint">flask-t75 · 0.02 → 1.0，外加 sick:true</span></h2>
+<div class="row" id="grad"></div>
+</section>
+
+<section class="sec on" id="sec3">
+<h2><span class="num">3</span>重点器皿 <span class="hint">dish-100 · plate-6 · plate-96 · spinner-250 @ width 200</span></h2>
+<div class="row" id="focus"></div>
+</section>
+
+<section class="sec on" id="sec4">
+<h2><span class="num">4</span>孔板地图 <span class="hint">plateMap() · 每孔带 data-well，可点</span></h2>
+<div class="bar" id="wellcount"></div>
+<div class="legend">
+  <b>状态图例</b>：
+  <span class="swatch" style="background:#efe9da"></span>空孔 (data-empty="1") ·
+  <span class="swatch" style="background:#19c8b9"></span>有细胞（颜色/深浅 = 细胞色 + 汇合度） ·
+  <span class="swatch" style="background:none;border-color:#f5c31c;border-width:3px"></span>选中 selected ·
+  <span class="swatch" style="background:#e05a5a"></span>标记 flagged ·
+  <span class="swatch" style="background:#8a9a72"></span>污染 sick ·
+  淡显 dimmed · 孔内字母 = 自定义 label
+</div>
+<div class="row" id="maps" style="margin-top:12px"></div>
+</section>
+
+<section class="sec on" id="sec5">
+<h2><span class="num">5</span>图标 <span class="hint">icon(typeId, 24 | 48) — 深色条与浅色条（描边跟随 currentColor）</span></h2>
+<div class="strip dark" id="iconsDark"></div>
+<div class="strip light" id="iconsLight"></div>
+</section>
+
+<section class="sec on" id="sec6">
+<h2><span class="num">6</span>轮廓剪影 <span class="hint">shapeOnly(typeId) — 空位 / 添加器皿占位</span></h2>
+<div class="grid" id="ghosts"></div>
+</section>
+
+<footer>
+  纯静态页：双击打开即可（<code>file://</code>）。本页只依赖 <code>../js/art/cells.js</code> 与 <code>../js/art/vessels.js</code>。
+  自检脚本：<code>node tools/check-vessels.js</code>
+</footer>
+
+<script src="../js/art/cells.js"></script>
+<script src="../js/art/vessels.js"></script>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var V = (window.CC && CC.Art && CC.Art.vessels) || null;
+
+  if (!V) {
+    el('status').innerHTML = '<span class="chip bad">vessels.js 未加载 —— window.CC.Art.vessels 不存在</span>';
+    return;
+  }
+
+  /* ------------------------------------------------------------ 状态条 */
+  var hasCells = !!(CC.Art && CC.Art.cells && typeof CC.Art.cells.population === 'function');
+  var st = el('status');
+  st.innerHTML =
+    '<span class="chip good">vessels.js v<b>' + V.version + '</b> 已加载</span>' +
+    '<span class="chip">器皿类型 <b>' + V.types().length + '</b> 种</span>' +
+    '<span class="chip ' + (hasCells ? 'good' : 'bad') + '">CC.Art.cells.population：<b>' + (hasCells ? '可用（瓶/皿细胞群走它）' : '缺失 → 使用内置兜底点阵') + '</b></span>';
+
+  var TYPES = V.types();
+
+  function fmtN(v) {
+    if (v === null || v === undefined) return '—';
+    if (v >= 10000) return v.toExponential(2).replace('e+', 'e');
+    return String(Math.round(v * 1000) / 1000);
+  }
+  /* 卡片文案：typeId + 面积 + 体积（来自 CC.Art.vessels.info()） */
+  function metaText(id) {
+    var i = V.info(id);
+    var area = (i.area !== null) ? fmtN(i.area) + ' cm²' : '— cm²（悬浮培养）';
+    var vol = (i.volumeMl !== null) ? fmtN(i.volumeMl) + ' mL' : '—';
+    var extra = '';
+    if (i.wells) extra = ' · ' + i.wells + ' 孔 ' + i.rows + '×' + i.cols + ' · ' + fmtN(i.areaPerWell) + ' cm²/孔 · ' + fmtN(i.volumePerWell) + ' mL/孔';
+    if (i.layers) extra = ' · ' + i.layers + ' 层 · ' + fmtN(i.area / i.layers) + ' cm²/层';
+    if (i.nominalMl) extra = ' · 标称 ' + i.nominalMl + ' mL';
+    return { area: area, vol: vol, extra: extra, name: i.name };
+  }
+  function card(id, svg, opts) {
+    opts = opts || {};
+    var m = metaText(id);
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<div class="art">' + svg + '</div>' +
+      '<div class="cap">' +
+        '<span class="tid">' + id + '</span>' +
+        '<div class="nm">' + m.name + '</div>' +
+        '<div class="meta">' + m.area + ' · ' + m.vol + m.extra + '</div>' +
+        (opts.badge ? '<span class="badge ' + (opts.badgeCls || '') + '">' + opts.badge + '</span>' : '') +
+      '</div>';
+    return d;
+  }
+
+  /* ------------------------------------------------ 1. 全部 21 种器皿 */
+  var all = el('all');
+  TYPES.forEach(function (id) {
+    all.appendChild(card(id, V.render({ typeId: id, width: 200, confluence: 0.75, seed: 12, label: null })));
+  });
+  el('count1').innerHTML = '<span class="chip">已渲染 <b>' + all.children.length + '</b> / ' + TYPES.length + ' 种器皿</span>' +
+    '<span class="chip">aspect()：瓶/皿/工厂 <b>' + V.aspect('flask-t75').join(':') + '</b> · 板 <b>' + V.aspect('plate-96').join(':') + '</b> · 转瓶 <b>' + V.aspect('spinner-250').join(':') + '</b></span>';
+
+  /* --------------------------------------------------- 2. 汇合度梯度 */
+  var grad = el('grad');
+  [0.02, 0.25, 0.55, 0.85, 1.0].forEach(function (cf) {
+    grad.appendChild(card('flask-t75', V.render({
+      typeId: 'flask-t75', width: 200, confluence: cf, seed: 5, label: 'C=' + cf.toFixed(2)
+    }), { badge: 'confluence ' + cf.toFixed(2) }));
+  });
+  grad.appendChild(card('flask-t75', V.render({
+    typeId: 'flask-t75', width: 200, confluence: 0.6, seed: 5, sick: true, label: '污染'
+  }), { badge: 'sick: true（灰绿斑点 + 小虫）', badgeCls: 'sick' }));
+  grad.appendChild(card('flask-t75', V.render({
+    typeId: 'flask-t75', width: 200, confluence: 0.75, seed: 5, highlight: true, tilt: 4, label: '选中态'
+  }), { badge: 'highlight + tilt 4°' }));
+
+  /* --------------------------------------------------- 3. 重点器皿 */
+  var focus = el('focus');
+  ['dish-100', 'plate-6', 'plate-96', 'spinner-250'].forEach(function (id) {
+    focus.appendChild(card(id, V.render({
+      typeId: id, width: 200, confluence: 0.75, seed: 21, label: id,
+      morphology: id === 'spinner-250' ? 'lymphoid' : 'epithelial',
+      mood: id === 'spinner-250' ? 'happy' : 'happy'
+    }), { badge: id === 'spinner-250' ? '悬浮系：松散细胞云 + 搅拌子' : 'width 200' }));
+  });
+
+  /* --------------------------------------------------- 4. 孔板地图 */
+  function buildWells(fmt) {
+    var ids = V.plateWellIds(fmt), wells = {}, n = ids.length;
+    ids.forEach(function (id, i) {
+      var m = i % 11;
+      if (m === 3) return;                                   // 完全没有条目 = 空孔
+      if (m === 7) { wells[id] = { empty: true }; return; }   // 显式空孔
+      var conf = n <= 12 ? ((i % 4) / 3) : ((i * 7) % 10) / 9;
+      var col = (i % 5 === 0) ? '#f2a6c0' : ((i % 7 === 0) ? '#f5c31c' : '#19c8b9');
+      wells[id] = {
+        confluence: conf,
+        color: col,
+        mediumColor: (i % 2) ? '#e8734a' : '#d8673f',
+        selected: m === 0,
+        flagged: m === 5,
+        dimmed: m === 9,
+        sick: m === 2,
+        label: (m === 1) ? 'C' + (i % 9 + 1) : null
+      };
+    });
+    return wells;
+  }
+  var maps = el('maps');
+  ['plate-6', 'plate-24', 'plate-96'].forEach(function (fmt) {
+    var wells = buildWells(fmt);
+    var svg = V.plateMap({ format: fmt, width: 300, wells: wells, seed: 31, showLabels: true });
+    var m = V.info(fmt);
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<div class="art">' + svg + '</div>' +
+      '<div class="cap"><span class="tid">' + fmt + '</span>' +
+      '<div class="nm">' + m.name + ' 地图</div>' +
+      '<div class="meta">' + m.rows + '×' + m.cols + ' = ' + m.wells + ' 孔 · data-well="..." × ' +
+      V.plateWellIds(fmt).length + '</div></div>';
+    maps.appendChild(d);
+  });
+
+  /* data-well 计数（注入完成后从 DOM 里查） */
+  var wellEls = document.querySelectorAll('[data-well]');
+  var emptyEls = document.querySelectorAll('[data-empty="1"]');
+  el('wellcount').innerHTML =
+    '<span class="chip good">document.querySelectorAll(\'[data-well]\').length = <b>' + wellEls.length + '</b></span>' +
+    '<span class="chip">其中空孔 <b>' + emptyEls.length + '</b>（带 data-empty="1"）</span>' +
+    '<span class="chip">3 块板合计应得 <b>' + (6 + 24 + 96) + '</b></span>';
+
+  /* 点一下证明 data-well 能被宿主接住 */
+  maps.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== maps && !(t.getAttribute && t.getAttribute('data-well'))) t = t.parentNode;
+    if (t && t !== maps && t.getAttribute) {
+      var wid = t.getAttribute('data-well');
+      var tag = el('wellcount').querySelector('.clicked') || document.createElement('span');
+      tag.className = 'chip clicked';
+      tag.innerHTML = '点击命中：<b>' + wid + '</b>' + (t.getAttribute('data-empty') ? '（空孔）' : '');
+      el('wellcount').appendChild(tag);
+    }
+  });
+
+  /* ------------------------------------------------------- 5. 图标条 */
+  function iconStrip(host) {
+    TYPES.forEach(function (id) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerHTML = '<div class="pairs">' + V.icon(id, 24) + V.icon(id, 48) + '</div>' +
+        '<div class="lbl">' + id + '</div>';
+      host.appendChild(cell);
+    });
+    var last = document.createElement('div');
+    last.className = 'cell';
+    last.innerHTML = '<div class="pairs">' + V.icon('unknown-thing', 24) + V.icon('unknown-thing', 48) + '</div>' +
+      '<div class="lbl">未知 id → ?</div>';
+    host.appendChild(last);
+  }
+  iconStrip(el('iconsDark'));
+  iconStrip(el('iconsLight'));
+
+  /* ------------------------------------------------- 6. 轮廓剪影 */
+  var ghosts = el('ghosts');
+  TYPES.forEach(function (id) {
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<div class="art">' + V.shapeOnly(id, 150) + '</div>' +
+      '<div class="cap"><span class="tid">' + id + '</span>' +
+      '<div class="nm">' + V.info(id).name + '</div>' +
+      '<div class="meta">shapeOnly(id, 150)</div></div>';
+    ghosts.appendChild(d);
+  });
+
+  /* 深链：#sec4 滚到第 4 节；#sec4!only 只显示第 4 节（验收单节时用） */
+  function applyHash() {
+    var m = /^#sec(\d)(!only)?$/.exec(String(location.hash || ''));
+    var secs = document.querySelectorAll('.sec'), i;
+    document.body.classList.toggle('iso', !!(m && m[2]));
+    for (i = 0; i < secs.length; i++) secs[i].classList.remove('on');
+    if (m) {
+      var t = document.getElementById('sec' + m[1]);
+      if (t) { t.classList.add('on'); if (!m[2]) t.scrollIntoView(); }
+    } else {
+      for (i = 0; i < secs.length; i++) secs[i].classList.add('on');
+    }
+  }
+  window.addEventListener('hashchange', applyHash);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-iso]'), function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      location.hash = '#sec' + a.getAttribute('data-iso') + '!only';
+      applyHash();
+    });
+  });
+  applyHash();
+
+  window.__ccFlush();
+  console.log('[preview-vessels] 渲染完成：' + TYPES.length + ' 种器皿，[data-well] = ' + wellEls.length);
+})();
+</script>
+</body>
+</html>

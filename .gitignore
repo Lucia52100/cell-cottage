@@ -1,0 +1,41 @@
+# 构建产物 / 缓存
+build/
+tmp/
+shots/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+tools/gh/
+tools/gradle-8.9/
+tools/*.zip
+tools/shots/
+tools/.chrome-profile/
+tools/.gh_token
+tools/github-device.json
+.gradle/
+*.iml
+.idea/
+
+# 本机配置与签名密钥（绝对不要提交）
+android/local.properties
+android/keystore.properties
+android/*.keystore
+*.jks
+*.keystore
+*.idsig
+*.p12
+*.pem
+*.key
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.vscode/
+.obsidian/
+
+# 安装包：只保留仓库根目录下的最终 APK
+*.apk
+!cell-cottage-notebook.apk

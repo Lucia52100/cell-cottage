@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>细胞小屋 · 逻辑自测</title>
+<style>
+  body { margin: 0; padding: 24px 18px 60px; background: #F6F1E7; color: #2C2A26;
+         font: 14px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  h1 { font-family: Georgia, "Songti SC", serif; font-size: 24px; margin: 0 0 4px; }
+  .sum { color: #7A7468; font-size: 12px; margin-bottom: 18px; }
+  .row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(44,42,38,.1); }
+  .row b { flex: none; width: 44px; font-size: 11px; letter-spacing: .08em; }
+  .ok b { color: #2F8F83; } .bad b { color: #C4553F; }
+  .msg { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
+  .detail { color: #7A7468; font-size: 11px; }
+  .bad { background: rgba(196,85,63,.06); }
+  .bar { position: sticky; top: 0; background: #F6F1E7; padding: 8px 0; }
+  button { font: inherit; padding: 8px 14px; border: 1px solid #ddd3c1; border-radius: 9px; background: #fff; }
+</style>
+</head>
+<body>
+  <h1>细胞小屋 · 逻辑自测</h1>
+  <div class="sum" id="sum">运行中…</div>
+  <div class="bar"><button onclick="location.reload()">重新运行</button></div>
+  <div id="out"></div>
+
+  <script src="js/core/util.js"></script>
+  <script src="js/data/media.js"></script>
+  <script src="js/data/vessels.js"></script>
+  <script src="js/data/celllines.js"></script>
+  <script src="js/data/celllines-npc.js"></script>
+  <script src="js/art/ui.js"></script>
+  <script src="js/art/cells.js"></script>
+  <script src="js/nb/util.js"></script>
+  <script src="js/nb/store.js"></script>
+  <script src="js/nb/data.js"></script>
+  <script src="js/nb/demo.js"></script>
+  <script src="js/nb/room.js"></script>
+  <script src="js/nb/viz.js"></script>
+  <script src="js/nb/ui.js"></script>
+  <script src="js/nb/forms.js"></script>
+  <script src="js/nb/views-today.js"></script>
+  <script src="js/nb/views-cultures.js"></script>
+  <script src="js/nb/views-culture.js"></script>
+  <script src="js/nb/views-journal.js"></script>
+  <script src="js/nb/views-stats.js"></script>
+  <script src="js/nb/views-me.js"></script>
+  <script src="js/nb/views-library.js"></script>
+  <script src="js/nb/views-room.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

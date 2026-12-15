@@ -1,0 +1,307 @@
+/* ============================================================
+   细胞小屋 · 桌面端交互原型
+   只作用于单文件浏览器原型：宽屏时由底部 Tab 改为左侧导航，
+   今日/小屋/记录/回顾使用双栏布局；窄屏仍回落到原手机界面。
+   ============================================================ */
+
+/* 原型专用元素只在桌面导航里出现；手机宽度回落到原界面时隐藏 */
+.proto-brand, .proto-reset, .proto-foot { display: none; }
+
+@media (min-width: 1024px) {
+  body { padding: 0; background: #e6ded0; }
+  .app {
+    max-width: 1440px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-rows: 64px minmax(0, 1fr);
+    border-radius: 0;
+    box-shadow: 0 0 0 1px rgba(90, 76, 55, .08), 0 26px 80px rgba(60, 50, 35, .18);
+    overflow: visible;
+  }
+
+  /* 顶栏留在内容区，品牌由左侧导航承担 */
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    height: 64px;
+    padding: 0 30px;
+    background: rgba(251, 248, 241, .94);
+    border-bottom: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .app--today .topbar { border-bottom-color: var(--line); }
+  .topbar::after { display: none; }
+  .topbar .brand { display: none; }
+
+  .view {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    padding-bottom: 30px;
+    background: var(--paper);
+    overflow: visible;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 28px 34px 38px; }
+  .page--culture { max-width: 940px; }
+  .page--me { max-width: 900px; }
+
+  /* ── 左侧导航 ── */
+  .tabbar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: auto;
+    max-width: none;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 22px 14px 18px;
+    background: var(--paper-2);
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    overflow-y: auto;
+  }
+  .proto-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 8px 17px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .proto-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid rgba(47, 143, 131, .16);
+    border-radius: 12px;
+  }
+  .proto-brand b {
+    display: block;
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.1;
+    letter-spacing: .03em;
+  }
+  .proto-brand small {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .tabbar .tab {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    transition: background .18s, color .18s;
+  }
+  .tabbar .tab .ico { width: 20px; height: 20px; opacity: .82; }
+  .tabbar .tab:hover { background: rgba(44, 42, 38, .045); color: var(--ink-2); }
+  .tabbar .tab.is-on { background: var(--teal-soft); color: var(--teal); }
+  .tabbar .tab.is-on::after { display: none; }
+  .tabbar .tab:active { color: var(--teal); }
+
+  .proto-reset {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: auto;
+    padding: 0 13px;
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: left;
+    border-radius: 10px;
+    transition: background .18s, color .18s;
+  }
+  .proto-reset:hover { background: rgba(44, 42, 38, .05); color: var(--ink-2); }
+  .proto-reset .ico { width: 16px; height: 16px; }
+  .proto-foot {
+    display: block;
+    padding: 12px 12px 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 9.5px;
+    line-height: 1.7;
+    letter-spacing: .02em;
+  }
+
+  /* ── 今日：待办 / 时间线在左，总结 / 在养在右 ── */
+  .page--today {
+    max-width: none;
+    padding: 28px 36px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, .92fr);
+    gap: 22px 34px;
+    align-items: start;
+  }
+  .page--today > * { margin: 0; }
+  .page--today > .today-head { grid-column: 1; grid-row: 1; }
+  .page--today > .today-room { grid-column: 2; grid-row: 1; align-self: start; }
+  .page--today > .dash-strip { grid-column: 1 / -1; grid-row: 2; }
+  .page--today > .block:nth-of-type(1) { grid-column: 2; grid-row: 3; }
+  .page--today > .block:nth-of-type(2) { grid-column: 1; grid-row: 3; }
+  .page--today > .block:nth-of-type(3) { grid-column: 1; grid-row: 4; }
+  .page--today > .block:nth-of-type(4) { grid-column: 2; grid-row: 4; }
+  .page--today > .page-end { grid-column: 1 / -1; grid-row: 5; padding-top: 12px; }
+  .page--today .today-head .display { font-size: 32px; }
+  .page--today .today-room { padding: 12px 14px; }
+  .page--today .summary-paper { padding: 20px 22px; }
+  .page--today .summary-text { font-size: 13px; }
+  .page--today .hscroll {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 -2px;
+    padding: 0 2px 4px;
+    overflow: visible;
+  }
+  .page--today .mini-culture { width: auto; min-width: 0; }
+  .page--today .reminder { padding: 12px; }
+
+  /* ── 小屋：场景在左，住客 / 热力在右 ── */
+  .page--room {
+    max-width: none;
+    padding: 28px 36px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 20px 34px;
+    align-items: start;
+  }
+  .page--room > * { margin: 0; }
+  .page--room > .room-head { grid-column: 1 / -1; grid-row: 1; }
+  .page--room > .room-scene { grid-column: 1; grid-row: 2; height: 308px; }
+  .page--room > .care-strip { grid-column: 1; grid-row: 3; }
+  .page--room > .room-quick { grid-column: 1; grid-row: 4; }
+  .page--room > .section:nth-of-type(1) { grid-column: 2; grid-row: 2 / span 2; }
+  .page--room > .section:nth-of-type(2) { grid-column: 2; grid-row: 4; }
+  .page--room > .section:nth-of-type(3) { grid-column: 1; grid-row: 5; }
+  .page--room > .room-note { grid-column: 1 / -1; grid-row: 6; margin-top: 6px; }
+  .page--room .room-char { width: 150px; }
+  .page--room .room-bubble { right: 22px; top: 98px; width: 172px; }
+  .page--room .badge-row { flex-wrap: wrap; overflow: visible; }
+  .page--room .badge { width: 96px; }
+  .page--room .hm-grid { max-width: 240px; }
+  .page--room .care-strip { padding: 15px; }
+
+  /* ── 培养物列表：双列卡片 ── */
+  .page--cultures { max-width: 1120px; }
+  #culture-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    align-items: start;
+  }
+  #culture-list > .group-label { grid-column: 1 / -1; margin-top: 7px; }
+  #culture-list > .culture-card { margin: 0; }
+  .more-block { margin-top: 18px; }
+
+  /* ── 记录：日历固定在左，时间线在右 ── */
+  .page--journal {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 328px minmax(0, 1fr);
+    gap: 18px 34px;
+    align-items: start;
+  }
+  .page--journal > .page-head,
+  .page--journal > .search-bar,
+  .page--journal > .page-end { grid-column: 1 / -1; }
+  .page--journal > .page-head { grid-row: 1; }
+  .page--journal > .search-bar { grid-row: 2; }
+  .page--journal > .cal-card { grid-column: 1; grid-row: 3 / span 2; position: sticky; top: 84px; margin: 0; }
+  .page--journal > .chips { grid-column: 2; grid-row: 3; margin: 0; }
+  .page--journal > #journal-list { grid-column: 2; grid-row: 4; }
+  .page--journal > .page-end { grid-row: 5; }
+  .page--journal .journal-day { padding-top: 10px; margin-top: 8px; }
+
+  /* ── 回顾：控制台式双列 ── */
+  .page--stats {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 18px 30px;
+    align-items: start;
+  }
+  .page--stats > * { margin: 0; }
+  .page--stats > .page-head { grid-column: 1 / -1; grid-row: 1; }
+  .page--stats > .stats-hero { grid-column: 1 / -1; grid-row: 2; }
+  .page--stats > .block:nth-of-type(1) { grid-column: 1; grid-row: 3; }
+  .page--stats > .block:nth-of-type(2) { grid-column: 1; grid-row: 4; }
+  .page--stats > .block:nth-of-type(3) { grid-column: 2; grid-row: 4; }
+  .page--stats > .block:nth-of-type(4) { grid-column: 2; grid-row: 3; }
+  .page--stats > .block:nth-of-type(5) { grid-column: 1; grid-row: 5; }
+  .page--stats > .block:nth-of-type(6) { grid-column: 2; grid-row: 5; }
+  .page--stats > .block:nth-of-type(7) { grid-column: 1; grid-row: 6; }
+  .page--stats > .page-end { grid-column: 1 / -1; grid-row: 7; }
+  .page--stats .bar-chart { height: 156px; }
+  .page--stats .stats-big b { font-size: 52px; }
+
+  /* ── 资料库：两列卡片式列表 ── */
+  .page--library { max-width: 1120px; }
+  #line-list, #reagent-list, .protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    align-items: start;
+  }
+  .protocol-grid > .group-label { grid-column: 1 / -1; }
+
+  /* ── 弹层：居中对话框 ── */
+  .sheet-backdrop { align-items: center; padding: 28px; }
+  .sheet {
+    max-width: 640px;
+    max-height: 88vh;
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(30, 25, 18, .32);
+    transform: translateY(16px) scale(.98);
+    opacity: 0;
+    transition: transform .22s cubic-bezier(.2, .85, .25, 1), opacity .18s ease;
+  }
+  .sheet--tall { max-height: 90vh; }
+  .sheet--full { height: auto; max-height: 90vh; }
+  .sheet-backdrop.in .sheet { transform: none; opacity: 1; }
+  .sheet-head { padding: 14px 18px 10px 24px; }
+  .sheet-body { padding: 4px 24px 18px; }
+  .sheet-foot { padding: 12px 24px 16px; }
+  .search-sheet { min-height: 44vh; }
+
+  .today-head .display { font-size: 30px; }
+  .toast-host, #toast-host { bottom: 28px; }
+}
+
+/* 宽屏但低于 1024 时不改结构，保持原手机居中容器 */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .tabbar { padding-top: 14px; padding-bottom: 12px; }
+  .proto-brand { padding-bottom: 12px; margin-bottom: 8px; }
+  .tabbar .tab { min-height: 42px; }
+}

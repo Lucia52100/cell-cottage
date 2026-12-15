@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>细胞小屋 · Cell Cottage — 房间/UI 美术预览</title>
+<style>
+  :root{
+    --cream:#f8f8f0; --card:rgb(247,243,223); --ink:#794f27; --text:#725d42;
+    --teal:#19c8b9; --green:#6fba2c; --yellow:#f5c31c; --red:#e05a5a; --pink:#f28ba8;
+    --shadow:rgba(61,52,40,.10); --line:#e2d9c4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 24px 80px; background:var(--cream); color:var(--text);
+    font:500 14px/1.6 Nunito,"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  h1{font-size:22px;font-weight:800;color:var(--ink);margin:0 0 4px}
+  h2{font-size:16px;font-weight:800;color:var(--ink);margin:34px 0 10px;
+     border-bottom:2px dashed var(--line);padding-bottom:6px}
+  h2 small{font-weight:600;color:#a08c72;font-size:12px;margin-left:8px}
+  .sub{color:#a08c72;margin:0 0 8px;font-size:12.5px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:18px;
+        padding:12px;box-shadow:0 4px 0 var(--shadow)}
+  .cell{background:var(--card);border:2px solid var(--line);border-radius:18px;
+        padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;
+        box-shadow:0 4px 0 var(--shadow)}
+  .cell b{font-size:11px;font-weight:700;color:var(--ink)}
+  .cell span{font-size:10px;color:#a08c72}
+  .roombox{border-radius:24px;overflow:hidden;border:3px solid var(--ink);
+           box-shadow:0 6px 0 var(--shadow);display:block;line-height:0}
+  .strip{border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+         border:2px solid var(--line)}
+  .strip.light{background:var(--card)}
+  .strip.dark{background:#3f4a63;border-color:#2d3550}
+  .istack{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px}
+  .istack.light{background:var(--card)}
+  .istack.dark{background:#3f4a63}
+  .icol{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .icol small{font-size:9px;color:#a08c72}
+  #errbar{display:none;position:sticky;top:0;z-index:99;margin:-28px -24px 20px;
+          background:var(--red);color:#fff;font-weight:700;padding:10px 16px;
+          border-bottom:3px solid #a63f3f;white-space:pre-wrap;font-size:12.5px}
+  .pill{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:999px;
+        padding:2px 10px;font-size:11px;font-weight:700;color:var(--ink)}
+  .muted{color:#a08c72;font-size:11.5px}
+</style>
+</head>
+<body>
+<div id="errbar"></div>
+
+<h1>细胞小屋 · Cell Cottage — 房间 / UI 美术预览</h1>
+<p class="sub">纯静态页面：直接双击本文件即可查看（脚本用传统 &lt;script src&gt;，<code>file://</code> 下不会被 CORS 拦截）。</p>
+<div id="out"></div>
+
+<script>
+  /* 先装错误横幅，保证能捕获后面加载的美术脚本的异常 */
+  window.onerror = function (msg, src, line, col) {
+    var b = document.getElementById('errbar');
+    b.style.display = 'block';
+    b.textContent += '[JS ERROR] ' + msg + '\n  @ ' + (src || '?') + ':' + line + ':' + col + '\n';
+    return false;
+  };
+</script>
+<script src="../js/art/ui.js"></script>
+<script src="../js/art/room.js"></script>
+<script>
+(function () {
+  'use strict';
+  var out = document.getElementById('out');
+
+  function missing(what) {
+    var b = document.getElementById('errbar');
+    b.style.display = 'block';
+    b.textContent += '[MISSING] ' + what + '\n';
+  }
+  if (!(window.CC && CC.Art && CC.Art.ui)) { missing('CC.Art.ui 未加载'); return; }
+  if (!(window.CC && CC.Art && CC.Art.room)) { missing('CC.Art.room 未加载'); return; }
+  var ui = CC.Art.ui, room = CC.Art.room;
+
+  /* 极简 DOM 构造 */
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag), k;
+    attrs = attrs || {};
+    for (k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function sec(title, note) {
+    var s = h('h2', { text: title });
+    if (note) s.appendChild(h('small', { text: note }));
+    out.appendChild(s);
+    return s;
+  }
+
+  /* ---------------------------------------------------------- 1 房间背景 */
+  sec('1 · labBackground()', '1200×720 原始尺寸，圆角裁切，preserveAspectRatio="xMidYMid slice"');
+  out.appendChild(h('p', { class: 'sub', text: 'day —— 暖奶油墙 + 瓷砖护墙板 + 透视木地板 + 白昼窗 + 海报 + 置物架 + 盆栽 + 挂钟 + 吊灯暖光' }));
+  var bgRow = h('div', { class: 'row' });
+  [['day', 1200], ['night', 1200]].forEach(function (p) {
+    var box = h('div', { class: 'roombox' });
+    box.style.width = p[1] + 'px';
+    box.style.height = Math.round(p[1] * 720 / 1200) + 'px';
+    box.innerHTML = room.labBackground({ width: p[1], height: Math.round(p[1] * 720 / 1200), theme: p[0] });
+    var note = h('div', { class: 'muted', text: 'theme = ' + p[0] + (p[0] === 'night' ? '（深蓝青墙 #3f4a63 + 暖灯光 #ffd98a，星空窗）' : '（暖奶油墙 #f8f8f0）') });
+    bgRow.appendChild(h('div', {}, [box, note]));
+  });
+  out.appendChild(bgRow);
+
+  /* ---------------------------------------------------------- 2 家具 */
+  sec('2 · furniture() × 12', 'width 180，每件按 furnitureAspect(key) 的比例满铺无留白');
+  var KEYS = ['incubator', 'bench', 'freezer', 'tank', 'microscope', 'cabinet',
+    'shelf', 'waste', 'sink', 'cart', 'centrifuge', 'hood'];
+  var fRow = h('div', { class: 'row' });
+  KEYS.forEach(function (k) {
+    var asp = room.furnitureAspect(k);
+    var w = 180, hh = Math.round(w * asp[1] / asp[0]);
+    var svg = room.furniture(k, { width: w });
+    var cell = h('div', { class: 'cell' });
+    var box = h('div', { html: svg });
+    box.style.width = w + 'px'; box.style.height = hh + 'px'; box.style.lineHeight = 0;
+    cell.appendChild(box);
+    cell.appendChild(h('b', { text: k }));
+    cell.appendChild(h('span', { text: asp[0] + '×' + asp[1] + '  ' + w + '×' + hh }));
+    fRow.appendChild(cell);
+  });
+  out.appendChild(fRow);
+
+  sec('2b · furniture("incubator") 状态', "state:'alert'+count:7 · state:'active' · open:true · night");
+  var sRow = h('div', { class: 'row' });
+  [
+    { label: "alert + count:7", o: { width: 180, state: 'alert', count: 7 } },
+    { label: "active", o: { width: 180, state: 'active' } },
+    { label: "open:true", o: { width: 180, open: true } },
+    { label: "night", o: { width: 180, theme: 'night' } },
+    { label: "220px + alert", o: { width: 220, state: 'alert', count: 12 } }
+  ].forEach(function (t) {
+    var cell = h('div', { class: 'cell' });
+    var box = h('div', { html: room.furniture('incubator', t.o) });
+    box.style.width = t.o.width + 'px'; box.style.height = t.o.width + 'px'; box.style.lineHeight = 0;
+    cell.appendChild(box);
+    cell.appendChild(h('b', { text: t.label }));
+    sRow.appendChild(cell);
+  });
+  out.appendChild(sRow);
+
+  sec('2c · 全部家具的 alert / active', '12 × 2 状态，用来检查气泡与光晕不会被 viewBox 裁掉');
+  var stRow = h('div', { class: 'row' });
+  KEYS.forEach(function (k) {
+    ['alert', 'active'].forEach(function (st) {
+      var asp = room.furnitureAspect(k), w = 120, hh = Math.round(w * asp[1] / asp[0]);
+      var box = h('div', { html: room.furniture(k, { width: w, state: st, count: st === 'alert' ? 3 : 0 }) });
+      box.style.width = w + 'px'; box.style.height = hh + 'px'; box.style.lineHeight = 0;
+      var cell = h('div', { class: 'cell' }, [box, h('span', { text: k + ' / ' + st })]);
+      stRow.appendChild(cell);
+    });
+  });
+  out.appendChild(stRow);
+
+  /* ---------------------------------------------------------- 3 培养箱内部 */
+  sec('3 · incubatorInterior()', '760×440 · shelves=3 / shelves=4');
+  var iRow = h('div', { class: 'row' });
+  [3, 4].forEach(function (n) {
+    var box = h('div', { class: 'roombox', html: room.incubatorInterior({ width: 760, height: 440, shelves: n }) });
+    box.style.width = '760px'; box.style.height = '440px';
+    iRow.appendChild(h('div', {}, [box, h('div', { class: 'muted', text: 'shelves = ' + n })]));
+  });
+  out.appendChild(iRow);
+
+  /* ---------------------------------------------------------- 4 图标 */
+  sec('4 · icon()', 'iconNames() 全量 × 20/28/40px；浅底 + 深底；末行用 CSS 改 color 验证 currentColor');
+  var names = ui.iconNames();
+  out.appendChild(h('p', { class: 'sub', text: names.length + ' 个图标：' + names.join('、') }));
+
+  function iconStrip(cls, color) {
+    var strip = h('div', { class: 'strip ' + cls });
+    if (color) strip.style.color = color;
+    names.forEach(function (n) {
+      var cell = h('div', { class: 'icol' });
+      var line = h('div', { style: 'display:flex;align-items:flex-end;gap:6px' });
+      [20, 28, 40].forEach(function (sz) {
+        line.appendChild(h('span', { html: ui.icon(n, { size: sz, stroke: sz >= 40 ? 2.2 : 2 }) }));
+      });
+      cell.appendChild(line);
+      cell.appendChild(h('small', { text: n }));
+      strip.appendChild(cell);
+    });
+    return strip;
+  }
+  out.appendChild(h('p', { class: 'sub', text: '浅色底（继承 CSS color: #794f27）' }));
+  out.appendChild(iconStrip('light'));
+  out.appendChild(h('p', { class: 'sub', text: '深色底（继承 CSS color: #f8f8f0）' }));
+  out.appendChild(iconStrip('dark', '#f8f8f0'));
+
+  out.appendChild(h('p', { class: 'sub', text: 'currentColor 验证：同一批图标，CSS 换 6 种颜色（含 fill 选项）' }));
+  var cRow = h('div', { class: 'row' });
+  ['#794f27', '#19c8b9', '#6fba2c', '#f5c31c', '#e05a5a', '#f28ba8'].forEach(function (c) {
+    var strip = h('div', { class: 'strip light' });
+    strip.style.color = c;
+    ['flask', 'cells', 'heart', 'snowflake', 'warning', 'drop', 'star', 'beaker'].forEach(function (n) {
+      strip.appendChild(h('span', { html: ui.icon(n, { size: 26, fill: c }) }));
+    });
+    strip.appendChild(h('span', { class: 'pill', text: c }));
+    cRow.appendChild(strip);
+  });
+  out.appendChild(cRow);
+  out.appendChild(h('div', { class: 'row' },
+    [h('span', { class: 'pill', text: '未知 key → 占位：' }), h('span', { html: ui.icon('__nope__', { size: 32 }) })]));
+
+  /* ---------------------------------------------------------- 5 吉祥物 */
+  sec('5 · mascot()', '4 种 mood × 160px，另附带名字铭牌');
+  var mRow = h('div', { class: 'row' });
+  ['happy', 'wave', 'think', 'sleep'].forEach(function (m) {
+    var cell = h('div', { class: 'cell' }, [h('div', { html: ui.mascot({ size: 160, mood: m }) }), h('b', { text: 'mood: ' + m })]);
+    mRow.appendChild(cell);
+  });
+  mRow.appendChild(h('div', { class: 'cell' }, [
+    h('div', { html: ui.mascot({ size: 160, mood: 'wave', name: 'HeLa P12' }) }),
+    h('b', { text: 'name: HeLa P12' })
+  ]));
+  out.appendChild(mRow);
+
+  /* ---------------------------------------------------------- 6 badge/bubble/rating/meter */
+  sec('6 · badge() / bubble() / rating() / meter()');
+  var bRow = h('div', { class: 'row' });
+  ['#19c8b9', '#6fba2c', '#f5c31c', '#e05a5a', '#f28ba8', '#794f27'].forEach(function (c) {
+    bRow.appendChild(h('span', { html: ui.badge({ text: 'N 个器皿', color: c, size: 11 }) }));
+    bRow.appendChild(h('span', { html: ui.badge({ text: 'T75', color: c, size: 12 }) }));
+    bRow.appendChild(h('span', { html: ui.badge({ text: '7', color: c, size: 12, dark: true }) }));
+  });
+  bRow.appendChild(h('span', { html: ui.badge({ text: 'HeLa-P12-2026-10-16-A', color: '#19c8b9', size: 13 }) }));
+  out.appendChild(bRow);
+
+  var buRow = h('div', { class: 'row' });
+  ['bottom-left', 'bottom', 'bottom-right'].forEach(function (t) {
+    var cell = h('div', { class: 'cell' }, [
+      h('div', { html: ui.bubble({ width: 120, height: 56, tail: t }) }),
+      h('b', { text: 'tail: ' + t })
+    ]);
+    buRow.appendChild(cell);
+  });
+  buRow.appendChild(h('div', { class: 'cell' }, [
+    h('div', { html: ui.bubble({ width: 150, height: 64, tail: 'bottom', color: '#19c8b9', stroke: '#794f27' }) }),
+    h('b', { text: '自定义色' })
+  ]));
+  out.appendChild(buRow);
+
+  var rRow = h('div', { class: 'row' });
+  for (var v = 1; v <= 5; v++) {
+    rRow.appendChild(h('div', { class: 'cell' }, [
+      h('div', { html: ui.rating({ value: v, max: 5, size: 14 }) }), h('b', { text: 'value ' + v })
+    ]));
+  }
+  rRow.appendChild(h('div', { class: 'cell' }, [
+    h('div', { html: ui.rating({ value: 4, max: 5, size: 22, color: '#f5c31c' }) }), h('b', { text: 'size 22 / 黄色' })
+  ]));
+  out.appendChild(rRow);
+
+  var meRow = h('div', { class: 'row' });
+  [0.1, 0.5, 0.9].forEach(function (val) {
+    meRow.appendChild(h('div', { class: 'cell' }, [
+      h('div', { html: ui.meter({ value: val, width: 160, height: 14 }) }), h('b', { text: 'value ' + val })
+    ]));
+  });
+  meRow.appendChild(h('div', { class: 'cell' }, [
+    h('div', { html: ui.meter({ value: 0.72, width: 200, height: 16, label: '汇合度', color: '#19c8b9' }) }),
+    h('b', { text: 'label 变体' })
+  ]));
+  out.appendChild(meRow);
+
+  /* ---------------------------------------------------------- 7 装饰 */
+  sec('7 · deco() × 15', '统一 size 72（rug / rugSmall 见各自比例）');
+  var DECO_KEYS = ['plant', 'poster', 'window', 'mug', 'lamp', 'rug', 'clock', 'cart', 'books',
+    'bottle', 'tubeRack', 'petriStack', 'sign', 'rugSmall', 'confetti'];
+  var dRow = h('div', { class: 'row' });
+  DECO_KEYS.forEach(function (k) {
+    var cell = h('div', { class: 'cell' }, [
+      h('div', { html: room.deco(k, 72) }), h('b', { text: k })
+    ]);
+    dRow.appendChild(cell);
+  });
+  out.appendChild(dRow);
+
+  var dRow2 = h('div', { class: 'row' });
+  [24, 40, 120].forEach(function (sz) {
+    var strip = h('div', { class: 'strip light' });
+    DECO_KEYS.forEach(function (k) { strip.appendChild(h('span', { html: room.deco(k, sz) })); });
+    dRow2.appendChild(h('div', {}, [strip, h('div', { class: 'muted', text: 'size ' + sz })]));
+  });
+  out.appendChild(dRow2);
+
+  /* ---------------------------------------------------------- 8 房间 + 家具合成 */
+  sec('8 · 合成示意', '背景 + 家具，检查家具在房间底色上的可读性');
+  var comp = h('div', { class: 'roombox' });
+  comp.style.position = 'relative';
+  comp.style.width = '1200px'; comp.style.height = '720px';
+  comp.innerHTML = room.labBackground({ theme: 'day' });
+  var place = [['incubator', 60, 360], ['bench', 300, 430], ['freezer', 640, 350],
+    ['tank', 810, 350], ['microscope', 950, 400], ['cabinet', 1080, 350]];
+  place.forEach(function (p) {
+    var asp = room.furnitureAspect(p[0]), w = 170, hh = Math.round(w * asp[1] / asp[0]);
+    var d = h('div', { html: room.furniture(p[0], { width: w, state: p[0] === 'incubator' ? 'active' : 'idle', count: p[0] === 'incubator' ? 7 : 0 }) });
+    d.style.cssText = 'position:absolute;left:' + p[1] + 'px;top:' + p[2] + 'px;width:' + w + 'px;height:' + hh + 'px;line-height:0';
+    comp.appendChild(d);
+  });
+  out.appendChild(comp);
+
+  document.title = '预览 OK · ' + names.length + ' 图标 / ' + KEYS.length + ' 家具 / ' + DECO_KEYS.length + ' 装饰';
+})();
+</script>
+</body>
+</html>

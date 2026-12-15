@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>细胞角色预览 · Cell Cottage Art Preview</title>
+<style>
+  :root {
+    --cream: #f8f8f0;
+    --card: #f7f3df;
+    --ink: #794f27;
+    --ink2: #725d42;
+    --mint: #19c8b9;
+    --warn: #f5c31c;
+    --danger: #e05a5a;
+    --line: rgba(121, 79, 39, .22);
+    --shadow: rgba(61, 52, 40, .10);
+    --font: Nunito, "Nunito Sans", "Segoe UI Variable", "Segoe UI", "PingFang SC",
+            "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 0 0 80px;
+  }
+  #errbar {
+    display: none;
+    position: sticky; top: 0; z-index: 999;
+    background: var(--danger); color: #fff;
+    font-weight: 700; font-size: 13px;
+    padding: 10px 16px; white-space: pre-wrap;
+    border-bottom: 3px solid #a33;
+    box-shadow: 0 3px 0 rgba(0,0,0,.12);
+  }
+  header {
+    padding: 22px 26px 12px;
+    border-bottom: 2px dashed var(--line);
+    background: linear-gradient(#fffdf4, var(--cream));
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: .3px; }
+  h1 small { font-weight: 600; color: var(--ink2); font-size: 13px; margin-left: 8px; }
+  .meta { color: var(--ink2); font-size: 12.5px; }
+  .palette { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .sw {
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--shadow);
+  }
+  section { padding: 20px 26px 4px; }
+  h2 {
+    font-size: 15px; font-weight: 800; margin: 0 0 2px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  h2 .hint { font-size: 12px; font-weight: 600; color: var(--ink2); }
+  .rule { height: 2px; background: var(--line); border-radius: 2px; margin: 8px 0 14px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .grid { display: grid; gap: 14px; align-items: start; }
+  .grid.moods4 { grid-template-columns: repeat(4, max-content); }
+  .item {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 4px 0 var(--shadow);
+    padding: 8px 8px 6px;
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 96px;
+  }
+  .item .art { line-height: 0; }
+  .item .art svg { display: block; }
+  .cap {
+    margin-top: 6px; font-size: 11.5px; font-weight: 700;
+    color: var(--ink2); text-align: center; white-space: nowrap;
+  }
+  .cap b { color: var(--ink); }
+  .cap .n { display: block; font-size: 10.5px; font-weight: 600; opacity: .8; }
+  .rownote {
+    font-size: 12px; font-weight: 700; color: var(--ink2);
+    writing-mode: horizontal-tb; align-self: center; min-width: 92px;
+  }
+  .popgrid { display: grid; grid-template-columns: 118px repeat(5, max-content); gap: 12px; align-items: center; }
+  .popitem { padding: 6px; }
+  .popitem .art { border-radius: 12px; overflow: hidden; background: #fffef7; }
+  .mono { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 11px; }
+  footer { padding: 26px; color: var(--ink2); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="errbar"></div>
+
+<header>
+  <h1>细胞角色预览 <small>CC.Art.cells — 7 形态 × 9 心情 × 12 配件</small></h1>
+  <div class="meta">
+    打开方式：双击本文件（<span class="mono">file://</span>，无需服务器）。任何脚本异常都会出现在顶部红条里。
+  </div>
+  <div class="palette" id="palette"></div>
+</header>
+
+<main id="root"></main>
+<footer>
+  验收清单：形态可辨（上皮鹅卵石／成纤维纺锤＋突起／淋巴圆＋漂浮弧／单核肾形核／神经胞体＋树突／克隆团穹顶／纺锤更长更细）·
+  心情一眼可读 · 配件不遮眼睛 · 描边统一暖棕 2.5 · 无 id / 无 style / 无 filter / 无网络。
+</footer>
+
+<script src="../js/art/cells.js"></script>
+<script>
+/* ------------------------------------------------------------ 错误横幅 */
+(function () {
+  var bar = document.getElementById('errbar');
+  function show(msg) {
+    bar.style.display = 'block';
+    bar.textContent = 'JS ERROR: ' + msg;
+  }
+  window.onerror = function (message, source, line, col, err) {
+    show(message + '  @' + String(source).split('/').pop() + ':' + line + ':' + col +
+         (err && err.stack ? '\n' + err.stack : ''));
+    return false;
+  };
+  window.addEventListener('unhandledrejection', function (e) {
+    show('unhandled promise rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+})();
+
+/* ------------------------------------------------------------ 渲染工具 */
+var root = document.getElementById('root');
+var svgCount = 0;
+
+function el(tag, cls, html) {
+  var d = document.createElement(tag);
+  if (cls) { d.className = cls; }
+  if (html !== undefined && html !== null) { d.innerHTML = html; }
+  return d;
+}
+
+/* 一个"卡片"：上面是 SVG，下面是标题 + 副标题 */
+function item(svg, title, sub) {
+  svgCount++;
+  var box = el('div', 'item');
+  var art = el('div', 'art', svg);
+  var cap = el('div', 'cap');
+  cap.innerHTML = '<b>' + title + '</b>' + (sub ? '<span class="n">' + sub + '</span>' : '');
+  box.appendChild(art);
+  box.appendChild(cap);
+  return box;
+}
+
+function section(title, hint) {
+  var s = el('section');
+  var h = el('h2');
+  h.innerHTML = title + (hint ? '<span class="hint">' + hint + '</span>' : '');
+  s.appendChild(h);
+  s.appendChild(el('div', 'rule'));
+  root.appendChild(s);
+  return s;
+}
+
+/* ------------------------------------------------------------ 0. 加载检查 */
+if (!window.CC || !CC.Art || !CC.Art.cells) {
+  document.getElementById('errbar').style.display = 'block';
+  document.getElementById('errbar').textContent =
+    'JS ERROR: window.CC.Art.cells 未定义 —— 请确认 ../js/art/cells.js 存在且未被浏览器拦截。';
+  throw new Error('CC.Art.cells missing');
+}
+var cells = CC.Art.cells;
+var MORPHS = cells.MORPHOLOGIES;
+var MOODS = cells.MOODS;
+var ACCS = ['none', 'bow', 'glasses', 'cap', 'headphones', 'crown', 'leaf', 'flask', 'star', 'bandage', 'scarf', 'goggles'];
+
+/* 配色条 */
+(function () {
+  var p = document.getElementById('palette');
+  cells.PALETTE.forEach(function (c) {
+    var d = el('div', 'sw');
+    d.style.background = c;
+    d.title = c;
+    p.appendChild(d);
+  });
+})();
+
+/* ------------------------------------------------------------ 1. 形态 × 4 心情 */
+(function () {
+  var s = section('1 · 形态 × 关键心情（size 120）', '7 形态 × 4 心情 = 28 个角色');
+  var moods = ['happy', 'hungry', 'crowded', 'sick'];
+  var g = el('div', 'grid moods4');
+  MORPHS.forEach(function (mo) {
+    moods.forEach(function (md) {
+      g.appendChild(item(cells.character({ morphology: mo, mood: md, size: 120, color: '#19c8b9', seed: 1 }),
+        mo, md));
+    });
+  });
+  s.appendChild(g);
+})();
+
+/* ------------------------------------------------------------ 2. 全部 9 种心情 */
+(function () {
+  var s = section('2 · 全部 9 种心情（epithelial, size 120）', '一眼读出状态：困=lag / 饿=该换液 / 挤=过汇合 / 病=污染');
+  var g = el('div', 'row');
+  MOODS.forEach(function (md) {
+    g.appendChild(item(cells.character({ morphology: 'epithelial', mood: md, size: 120, seed: 1 }), md));
+  });
+  s.appendChild(g);
+})();
+
+/* ------------------------------------------------------------ 3. 全部 12 种配件 */
+(function () {
+  var s = section('3 · 全部 12 种配件（epithelial, happy, size 120）', '配件 = 细胞系的辨识度；都不遮眼睛');
+  var g = el('div', 'row');
+  ACCS.forEach(function (a) {
+    g.appendChild(item(cells.character({ morphology: 'epithelial', accessory: a, size: 120, mood: 'happy', seed: 1 }), a));
+  });
+  s.appendChild(g);
+})();
+
+/* ------------------------------------------------------------ 4. population() */
+(function () {
+  var s = section('4 · population() — 240×160 区域，汇合度阶梯',
+    'count = round(confluence × capacity)；形状硬上限 220');
+  var confs = [0.05, 0.2, 0.45, 0.75, 1.0];
+  var cases = [
+    { label: 'epithelial', o: { morphology: 'epithelial', color: '#19c8b9' } },
+    { label: 'fibroblast', o: { morphology: 'fibroblast', color: '#a98cf0' } },
+    { label: 'lymphoblast', o: { morphology: 'lymphoblast', color: '#f28ba8' } },
+    { label: 'epithelial sick', o: { morphology: 'epithelial', color: '#6fba2c', sick: true } },
+    { label: 'epithelial hungry', o: { morphology: 'epithelial', color: '#f5c31c', mood: 'hungry' } }
+  ];
+  cases.forEach(function (cs) {
+    var g = el('div', 'popgrid');
+    g.appendChild(el('div', 'rownote', cs.label));
+    confs.forEach(function (c) {
+      var opt = { w: 240, h: 160, confluence: c, seed: 7 };
+      for (var k in cs.o) { if (Object.prototype.hasOwnProperty.call(cs.o, k)) { opt[k] = cs.o[k]; } }
+      var svg = cells.population(opt);
+      var n = (svg.match(/<[a-zA-Z]/g) || []).length - 1;
+      var box = el('div', 'item popitem');
+      box.appendChild(el('div', 'art', svg));
+      box.appendChild(el('div', 'cap', 'conf <b>' + c.toFixed(2) + '</b><span class="n">' + n + ' shapes</span>'));
+      g.appendChild(box);
+      svgCount++;
+    });
+    s.appendChild(g);
+  });
+  // 小区域 & 大区域
+  var s2 = el('div', 'row');
+  s2.style.marginTop = '14px';
+  [[80, 60, 1], [120, 80, 0.9], [400, 120, 1], [240, 240, 1]].forEach(function (t) {
+    var svg = cells.population({ w: t[0], h: t[1], confluence: t[2], seed: 3, color: '#19c8b9' });
+    var n = (svg.match(/<[a-zA-Z]/g) || []).length - 1;
+    var box = el('div', 'item popitem');
+    box.appendChild(el('div', 'art', svg));
+    box.appendChild(el('div', 'cap', t[0] + '×' + t[1] + ' @' + t[2] + '<span class="n">' + n + ' shapes</span>'));
+    s2.appendChild(box);
+    svgCount++;
+  });
+  s.appendChild(s2);
+})();
+
+/* ------------------------------------------------------------ 5. face() 与 divider() */
+(function () {
+  var s = section('5 · face() 小徽章 & divider() 分裂中', 'face 无阴影无名牌；divider 为两个叶 + 缢缩');
+  var g = el('div', 'row');
+  g.appendChild(el('div', 'rownote', 'face()'));
+  [[24, 'epithelial', 'happy'], [48, 'fibroblast', 'proud'], [96, 'lymphoblast', 'sleepy']].forEach(function (t) {
+    g.appendChild(item(cells.face({ size: t[0], morphology: t[1], mood: t[2], color: '#19c8b9', seed: 1 }),
+      'size ' + t[0], t[1] + ' · ' + t[2]));
+  });
+  [['monocyte', 'sick'], ['neuron', 'hungry'], ['colony', 'crowded'], ['spindle', 'stressed'], ['epithelial', 'dead'], ['epithelial', 'frozen']].forEach(function (t) {
+    g.appendChild(item(cells.face({ size: 48, morphology: t[0], mood: t[1], color: '#f5c31c', seed: 1 }),
+      'face 48', t[0] + ' · ' + t[1]));
+  });
+  s.appendChild(g);
+
+  var g2 = el('div', 'row');
+  g2.style.marginTop = '14px';
+  g2.appendChild(el('div', 'rownote', 'divider()'));
+  [0.15, 0.5, 0.85].forEach(function (p) {
+    g2.appendChild(item(cells.divider({ progress: p, size: 120, color: '#19c8b9', seed: 1 }),
+      'progress ' + p, 'epithelial'));
+  });
+  [['fibroblast', 0.5], ['lymphoblast', 0.5], ['monocyte', 0.85]].forEach(function (t) {
+    g2.appendChild(item(cells.divider({ progress: t[1], size: 120, color: '#f28ba8', morphology: t[0], seed: 1 }),
+      'progress ' + t[1], t[0]));
+  });
+  s.appendChild(g2);
+})();
+
+/* ------------------------------------------------------------ 6. 配色与名牌 */
+(function () {
+  var s = section('6 · 13 色马卡龙 × 名牌标签', '同一形态换色；label 会自动量宽、缩小、转义');
+  var g = el('div', 'row');
+  cells.PALETTE.forEach(function (c) {
+    g.appendChild(item(cells.character({ color: c, size: 120, mood: 'happy', seed: 2 }), c));
+  });
+  s.appendChild(g);
+
+  var g2 = el('div', 'row');
+  g2.style.marginTop = '14px';
+  [['HeLa P12', 'epithelial', 'proud', 'crown'],
+   ['Jurkat', 'lymphoblast', 'happy', 'headphones'],
+   ['NIH/3T3', 'fibroblast', 'sleepy', 'glasses'],
+   ['iPSC-3', 'colony', 'happy', 'leaf'],
+   ['THP-1 & Co', 'monocyte', 'hungry', 'none']].forEach(function (t) {
+    g2.appendChild(item(cells.character({ label: t[0], morphology: t[1], mood: t[2], accessory: t[3], size: 150, seed: 1 }),
+      t[0], t[1]));
+  });
+  s.appendChild(g2);
+})();
+
+/* ------------------------------------------------------------ 7. 形态一览（同一心情对比） */
+(function () {
+  var s = section('7 · 形态辨识度对照（happy, size 120）', '并排看比例是否像一家人');
+  var g = el('div', 'row');
+  MORPHS.forEach(function (mo) {
+    g.appendChild(item(cells.character({ morphology: mo, mood: 'happy', size: 120, color: '#8fe3d8', seed: 1 }), mo));
+  });
+  s.appendChild(g);
+  var g2 = el('div', 'row');
+  g2.style.marginTop = '14px';
+  MORPHS.forEach(function (mo) {
+    g2.appendChild(item(cells.face({ morphology: mo, mood: 'happy', size: 48, color: '#ffd6a5', seed: 1 }), mo + ' 48px'));
+  });
+  s.appendChild(g2);
+})();
+
+/* ------------------------------------------------------------ 统计 */
+(function () {
+  var s = section('汇总', '');
+  s.appendChild(el('div', 'meta', '本次预览渲染了 <b>' + svgCount + '</b> 个 SVG 字符串，全部由 <span class="mono">CC.Art.cells</span> 现场生成。'));
+})();
+
+document.title = '细胞角色预览 · ' + svgCount + ' SVG · Cell Cottage';
+</script>
+</body>
+</html>
